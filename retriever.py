@@ -12,7 +12,7 @@ class Retriever:
         data = np.load(config.INDEX_PATH)
         self.vectors = data["vectors"]
         self.chunks = json.loads(str(data["chunks"]))
-        self.model = TextEmbedding(config.EMBED_MODEL)
+        self.model = TextEmbedding(config.EMBED_MODEL, cache_dir=config.EMBED_CACHE)
 
     def search(self, question: str, k: int = config.TOP_K) -> list[dict]:
         q = np.array(next(iter(self.model.query_embed([question]))), dtype=np.float32)

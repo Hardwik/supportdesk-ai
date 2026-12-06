@@ -25,6 +25,7 @@ INDEX_PATH = ROOT / "data" / "index.npz"                # built by ingest.py
 
 # --- Retrieval ---------------------------------------------------------------
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"   # free, runs locally on CPU
+EMBED_CACHE = str(ROOT / "data" / "models")   # where the embedding model is downloaded
 CHUNK_CHARS = 1500                        # target size of one text chunk
 TOP_K = 6                                 # how many chunks we send to Claude
 

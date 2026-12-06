@@ -16,3 +16,4 @@ data/index.npz
 .claude/hillclimb/**/state.json
 .claude/hillclimb/**/trajectory/
 .claude/settings.local.json
+data/models/

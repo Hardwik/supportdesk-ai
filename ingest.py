@@ -77,7 +77,7 @@ def main():
     chunks = build_chunks()
     print(f"Built {len(chunks)} chunks from {config.DOCS_DIR}")
 
-    model = TextEmbedding(config.EMBED_MODEL)
+    model = TextEmbedding(config.EMBED_MODEL, cache_dir=config.EMBED_CACHE)
     vectors = np.array(list(model.passage_embed([c["text"] for c in chunks])), dtype=np.float32)
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)   # so dot product = cosine similarity
 

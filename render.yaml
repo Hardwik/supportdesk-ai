@@ -1,0 +1,12 @@
+# Render blueprint: free web service built from the Dockerfile
+services:
+  - type: web
+    name: supportdesk-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/info
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false          # you paste the key in Render's dashboard; it is never stored in git
+      - key: DAILY_LIMIT
+        value: "40"          # max questions/day for the whole site (~$0.80); raise after topping up credit

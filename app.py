@@ -3,6 +3,7 @@
 Run locally:   .venv/Scripts/python.exe -m uvicorn app:app --port 8000
 Then open:     http://localhost:8000
 """
+import os
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -16,8 +17,8 @@ from answerer import answer
 from retriever import Retriever
 
 # --- Spending guards: this demo is public and every question costs ~$0.02 ---------------
-PER_VISITOR_PER_HOUR = 10       # one visitor can ask 10 questions per hour
-DAILY_LIMIT = 150               # whole site: max ~$3/day even if it goes viral
+PER_VISITOR_PER_HOUR = int(os.environ.get("PER_VISITOR_PER_HOUR", 10))
+DAILY_LIMIT = int(os.environ.get("DAILY_LIMIT", 150))   # whole site: 150 ~= $3/day max
 MAX_QUESTION_CHARS = 500
 
 app = FastAPI(title="SupportDesk AI")
