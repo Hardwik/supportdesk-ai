@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Downloaded / generated data (rebuilt by ingest.py)
+data/plausible-docs/
+data/index.npz
+
+# Eval outputs that are bulky or regenerated
+.claude/hillclimb/**/traces/
+.claude/hillclimb/**/report.html
+.claude/hillclimb/**/state.json
+.claude/hillclimb/**/trajectory/
+.claude/settings.local.json

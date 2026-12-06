@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupportDesk AI</title>
+<meta name="description" content="An AI support assistant that answers from product documentation, with sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #667085;
+    --border: #e4e7ec; --accent: #4f46e5; --accent-soft: #eef0ff;
+    --user: #4f46e5; --user-text: #ffffff; --bot: #f2f4f7; --warn: #fff7e6; --warn-border: #f5d48a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115; --panel: #171a21; --text: #e6e8ec; --muted: #98a2b3;
+      --border: #2a2f3a; --accent: #8b85ff; --accent-soft: #23234a;
+      --user: #5b54e8; --user-text: #ffffff; --bot: #21252e; --warn: #2a2418; --warn-border: #6b5520;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --panel: #171a21; --text: #e6e8ec; --muted: #98a2b3;
+    --border: #2a2f3a; --accent: #8b85ff; --accent-soft: #23234a;
+    --user: #5b54e8; --user-text: #ffffff; --bot: #21252e; --warn: #2a2418; --warn-border: #6b5520;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px; min-height: 100vh;
+          display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--accent);
+          display: grid; place-items: center; color: #fff; font-weight: 600; flex: none; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .note { background: var(--warn); border: 1px solid var(--warn-border); border-radius: 10px;
+          padding: 10px 12px; font-size: 13px; color: var(--text); }
+  .note a { color: inherit; }
+  .chat { flex: 1; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+          padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 360px; }
+  .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--user); color: var(--user-text); border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .msg.bot p { margin: 0 0 8px; } .msg.bot p:last-child { margin-bottom: 0; }
+  .msg.bot ol, .msg.bot ul { margin: 6px 0 8px; padding-left: 22px; }
+  .msg.bot code { background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  .msg.bot pre { background: var(--accent-soft); padding: 10px; border-radius: 8px; overflow-x: auto; }
+  .msg.bot pre code { background: none; padding: 0; }
+  .cite { display: inline-block; font-size: 11px; font-weight: 600; color: var(--accent);
+          background: var(--accent-soft); border-radius: 5px; padding: 0 5px; margin-left: 2px;
+          text-decoration: none; vertical-align: 2px; }
+  .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13px; }
+  .sources div { color: var(--muted); margin-bottom: 2px; }
+  .sources a { color: var(--accent); text-decoration: none; display: block; padding: 2px 0; }
+  .sources a:hover { text-decoration: underline; }
+  .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 3px; border-radius: 50%;
+                 background: var(--muted); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 999px;
+          padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+          background: var(--panel); color: var(--text); font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button.send { padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff;
+                font: inherit; font-weight: 600; cursor: pointer; }
+  button.send:disabled { opacity: .5; cursor: default; }
+  footer { font-size: 12px; color: var(--muted); text-align: center; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">AI</div>
+    <div>
+      <h1>SupportDesk AI</h1>
+      <p>Answers from the docs, with the source for every claim.</p>
+    </div>
+  </header>
+
+  <div class="note">
+    <strong>Independent demo.</strong> This assistant answers questions about
+    <a href="https://plausible.io" target="_blank" rel="noopener">Plausible Analytics</a> using their public
+    documentation (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).
+    It is not affiliated with or endorsed by Plausible.
+  </div>
+
+  <div class="chat" id="chat" aria-live="polite">
+    <div class="msg bot">Hi! Ask me anything about using Plausible Analytics, like setup, billing, tracking or teams.</div>
+  </div>
+
+  <div class="chips" id="chips">
+    <button class="chip">Do I need a credit card for the trial?</button>
+    <button class="chip">How do I exclude my own visits?</button>
+    <button class="chip">Can I share my dashboard with a client?</button>
+    <button class="chip">Is Plausible HIPAA compliant?</button>
+  </div>
+
+  <form id="form">
+    <input id="q" autocomplete="off" maxlength="500" placeholder="Type your question…" aria-label="Your question">
+    <button class="send" id="send">Ask</button>
+  </form>
+
+  <footer>Built with retrieval-augmented generation (RAG) and Claude · answers are checked against a 40-question test set</footer>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const input = document.getElementById("q");
+const send = document.getElementById("send");
+
+function add(cls, html) {
+  const el = document.createElement("div");
+  el.className = "msg " + cls;
+  el.innerHTML = html;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+  return el;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderAnswer(data) {
+  // Markdown -> HTML, sanitized (the answer is model output, so treat it as untrusted)
+  let html = DOMPurify.sanitize(marked.parse(data.answer));
+  const byNum = Object.fromEntries(data.sources.map(s => [String(s.n), s]));
+  html = html.replace(/\[(\d+)\]/g, (m, n) => byNum[n]
+    ? `<a class="cite" href="${escapeHtml(byNum[n].url)}" target="_blank" rel="noopener" title="${escapeHtml(byNum[n].title)}">${n}</a>`
+    : "");
+  if (data.sources.length) {
+    html += `<div class="sources"><div>Sources</div>` + data.sources.map(s =>
+      `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${s.n}. ${escapeHtml(s.title.split(" > ")[0])}</a>`
+    ).join("") + `</div>`;
+  }
+  html += `<div class="meta">Answered in ${data.seconds}s</div>`;
+  return html;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question) return;
+  add("user", escapeHtml(question));
+  input.value = "";
+  send.disabled = true;
+  const pending = add("bot", '<span class="typing"><span></span><span></span><span></span></span>');
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail
+                                 : "Please type a question between 2 and 500 characters.");
+    pending.innerHTML = renderAnswer(data);
+  } catch (err) {
+    pending.textContent = typeof err.message === "string" ? err.message : "Something went wrong. Please try again.";
+  } finally {
+    send.disabled = false;
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+document.getElementById("chips").addEventListener("click", e => {
+  if (e.target.classList.contains("chip")) ask(e.target.textContent);
+});
+</script>
+</body>
+</html>

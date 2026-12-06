@@ -1,0 +1,68 @@
+{
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Pass",
+      "kind": "binary"
+    },
+    {
+      "id": "correct",
+      "label": "Correct facts",
+      "kind": "binary"
+    },
+    {
+      "id": "grounded",
+      "label": "No made-up",
+      "kind": "binary"
+    },
+    {
+      "id": "concise",
+      "label": "<=120 words",
+      "kind": "binary"
+    },
+    {
+      "id": "retrieval",
+      "label": "Found page",
+      "kind": "binary"
+    },
+    {
+      "id": "cited",
+      "label": "Cited page",
+      "kind": "binary"
+    }
+  ],
+  "perf_fields": [
+    {
+      "id": "cost_usd",
+      "label": "Cost",
+      "unit": "$"
+    },
+    {
+      "id": "latency_s",
+      "label": "Time",
+      "unit": "s"
+    },
+    {
+      "id": "words",
+      "label": "Words"
+    }
+  ],
+  "prices": {
+    "claude-opus-5-5": {
+      "in": 4.0,
+      "out": 20.0
+    },
+    "claude-sonnet-5-5": {
+      "in": 2.0,
+      "out": 10.0
+    }
+  },
+  "harness_paths": [
+    "answerer.py",
+    "retriever.py",
+    "config.py",
+    "evals/judge.py",
+    "evals/cases.jsonl"
+  ],
+  "harness_sha": "003a810935403dbc784b0109e0d6ce10548239c793ccc4be9d0a2f0a10a45d98"
+}

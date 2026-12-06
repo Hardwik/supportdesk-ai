@@ -1,0 +1,12 @@
+--- answerer.before.py	2026-12-06 23:28:46.776752000 +0530
++++ answerer.py	2026-12-06 23:28:58.952351100 +0530
+@@ -13,6 +13,9 @@
+ - Keep the whole reply under 100 words. For how-to questions, use at most 4 short numbered steps.
+ - Include what the customer needs to act on. Leave out background, side tips and caveats
+   unless they change what the customer should do.
++- Short doesn't mean vague. Keep the specifics from the docs that answer the question:
++  numbers and durations, plan names, product or provider names, and the exact settings path
++  to click (written like: Menu > Section > Button). Cut filler words, not facts.
+ 
+ If the excerpts don't contain the answer, say so in one or two sentences and suggest contacting
+ the support team. Never invent features, settings or prices."""
