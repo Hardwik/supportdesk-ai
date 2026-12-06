@@ -78,7 +78,10 @@ def main():
     print(f"Built {len(chunks)} chunks from {config.DOCS_DIR}")
 
     model = TextEmbedding(config.EMBED_MODEL, cache_dir=config.EMBED_CACHE)
-    vectors = np.array(list(model.passage_embed([c["text"] for c in chunks])), dtype=np.float32)
+    # Small batches keep memory low enough for free build machines (all-at-once got killed on Render)
+    vectors = np.array(list(model.passage_embed([c["text"] for c in chunks], batch_size=16)),
+                       dtype=np.float32)
+    print(f"Embedded {len(vectors)} chunks")
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)   # so dot product = cosine similarity
 
     np.savez(config.INDEX_PATH, vectors=vectors, chunks=json.dumps(chunks))
