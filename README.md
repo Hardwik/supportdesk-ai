@@ -5,6 +5,10 @@
 Built as a working demo on the public docs of [Plausible Analytics](https://plausible.io), a real SaaS product with 153 help pages. The same pipeline works for any help center, wiki or folder of docs.
 
 ### ▶ [Try the live demo](https://supportdesk-ai-h070.onrender.com/)
+
+[![Demo preview](demo/media/demo-preview.gif)](https://github.com/Hardwik/supportdesk-ai/releases/download/v1.0/supportdesk-demo.mp4)
+
+<sub>🎬 [Watch the full 73-second demo with voiceover](https://github.com/Hardwik/supportdesk-ai/releases/download/v1.0/supportdesk-demo.mp4)</sub>
 <sub>Hosted on a free tier: if nobody has used it for a while, the first load takes about a minute to wake up. Questions are rate-limited per visitor and per day.</sub>
 
 > Independent demo. Not affiliated with or endorsed by Plausible. Their documentation is used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
